@@ -1,4 +1,55 @@
-);
+le="#c21807";
+    x.fillText("MH 01 · TURBO TAMASHA",w/2,106);
+  });
+  var m=new THREE.MeshStandardMaterial({map:tex,roughness:.55});
+  _heroTexCache[key]=m; return m;
+}
+/* laal scooter ki extra detail — mudguard, headlight ring, grips... */
+function buildNishantScooterDetail(body,high,night,colMat,stripeMat){
+  colMat.side=THREE.DoubleSide;
+  var black=hmat(0x1d1d24,.72), chrome=hmat(0xd8dce8,.25,.8);
+  /* mudguard: pahiye ke upar ghuma hua shell */
+  function mudguard(z,width,thetaStart,thetaLen){
+    var m=hmesh(body,hgeo("mud"+width+"_"+thetaStart+"_"+thetaLen,function(){
+      return new THREE.CylinderGeometry(.44,.44,width,14,1,true,
+        thetaStart,thetaLen)}),colMat,0,.34,z);
+    m.rotation.z=Math.PI/2; return m;
+  }
+  mudguard(.82,.3,.47,2.2);          /* aage wala */
+  mudguard(-.78,.36,1.0,2.05);       /* peeche wala, peeche ki taraf lamba */
+  /* footboard par kaala mat */
+  hbox(body,.46,.045,.98,black,0,.5,.06);
+  if(high)for(var ri=0;ri<5;ri++)
+    hbox(body,.4,.02,.05,hmat(0x33333e,.85),0,.53,-.3+ri*.18);
+  /* headlight: chrome ring + chamakta lens */
+  var ring=hmesh(body,hgeo("lampRing",function(){
+    return new THREE.TorusGeometry(.165,.032,8,20)}),chrome,0,1.06,1.03);
+  hsph(body,.14,hmat(0xfff6d8,.25,0,0xffe9a8,night?2.4:.55),
+    0,1.06,1.0,1,1,.55);
+  if(high){
+    var indMat=hmat(0xff8a1e,.4,0,0xff7a00,night?1.6:.35);
+    [-1,1].forEach(function(sd){
+      hsph(body,.058,indMat,sd*.36,.9,.88);                 /* indicator */
+      hlimb(body,sd*.28,.9,.8,sd*.35,.9,.87,.022,black);
+      var glass=hmesh(body,hgeo("mirrorGlass",function(){
+        return new THREE.CircleGeometry(.095,14)}),
+        hmat(0xbfe3ff,.12,.9,0x9fd4ff,night?.5:.15),sd*.54,1.6,.445);
+      glass.rotation.y=Math.PI; glass.scale.set(1,1.18,1); /* mirror glass */
+      hbox(body,.2,.025,.05,chrome,sd*.4,1.23,.67).rotation.y=-sd*.35;
+      hsph(body,.052,indMat,sd*.31,.72,-1.17);              /* peeche indicator */
+    });
+    /* seat ki silai + side stripe */
+    hbox(body,.4,.02,.035,hmat(0x8a8f9c,.8),0,1.1,-.66);
+    [-1,1].forEach(function(sd){
+      hbox(body,.03,.09,.68,stripeMat||hmat(0xffffff,.4,0,0xffffff,night?.5:.08),
+        sd*.385,.7,-.6).rotation.x=.08;
+    });
+  }
+  /* handle grips */
+  [-1,1].forEach(function(sd){
+    var grip=hmesh(body,hgeo("grip",function(){
+      return new THREE.CylinderGeometry(.058,.058,.2,10)}),black,
+      sd*.43,1.3,.58);
     grip.rotation.z=Math.PI/2;
   });
   /* seat ke peeche chrome grab rail */
@@ -621,7 +672,7 @@ function buildRider(def,displayName,isPlayer){
   var g=new THREE.Group(), body=new THREE.Group(); g.add(body);
   var look=HERO_LOOK[def.id], isN=def.id==="nishant", isHero=!!look,
       high=gfxHigh();
-  if(isN)body.scale.setScalar(1.07);   /* OWNER sabse bada hero */
+  body.scale.setScalar(isPlayer?1.16:(isN?1.07:1)); /* player/OWNER sabse bada */
   /* SHOP ke rang sirf player par: equipped scooter + helmet colour.
      Design wala hero rang default shop par; khareeda hua custom rang
      equip ho to wahi chalega (Nishant sample wala hi niyam). */
@@ -875,9 +926,9 @@ function buildRider(def,displayName,isPlayer){
   heldSprite.scale.set(.95,.95,1); heldSprite.position.y=3.75; heldSprite.visible=false; g.add(heldSprite);
   // name label
   var label=labelSprite((isPlayer?"⭐ ":(isN?"👑 ":""))+displayName,
-    {bg:isPlayer?"rgba(230,51,18,0.92)":"rgba(8,8,18,0.8)",height:.5,fontSize:40,
+    {bg:isPlayer?"rgba(230,51,18,0.92)":"rgba(8,8,18,0.85)",height:.37,fontSize:40,
      border:isHero?"#ffc400":def.css});
-  label.position.y=2.92; label.visible=!isPlayer; g.add(label);
+  label.position.y=2.72; label.visible=!isPlayer; g.add(label);
   var stars=labelSprite("⭐ ⭐ ⭐",{bg:"rgba(8,8,18,0.55)",height:.62,fontSize:44});
   stars.position.y=3.0; stars.visible=false; g.add(stars);
   if(isPlayer&&settings.time==="night"){
@@ -1435,14 +1486,16 @@ function initRenderer(){
 }
 function resizeGL(){
   if(!renderer)return;
-  var w=window.innerWidth,h=window.innerHeight;
-  if(window.visualViewport){w=Math.round(window.visualViewport.width);h=Math.round(window.visualViewport.height)}
+  var gameEl=$("game");
+  var w=(gameEl&&gameEl.clientWidth)||window.innerWidth;
+  var h=(gameEl&&gameEl.clientHeight)||window.innerHeight;
+  w=Math.max(w,window.innerWidth||0); h=Math.max(h,window.innerHeight||0);
   renderer.setSize(w,h,false);
   camera.aspect=w/Math.max(1,h);
   /* aspect ke hisaab se FOV: portrait me rider frame me rahe,
      wide desktop par road ke dono side zyada dikhen */
   var a=camera.aspect;
-  baseFov=a<0.6?74:(a<0.9?70:(a<1.4?68:(a<2.1?72:66))); /* v2.25 desktop wide-angle */
+  baseFov=a<0.6?80:(a<0.9?72:(a<1.4?68:(a<2.1?72:66))); /* v2.26 portrait+desktop wide-angle */
   camera.fov=baseFov;
   camera.updateProjectionMatrix();
 }
@@ -1660,7 +1713,11 @@ function startRace(){
   var order=[riderDef(settings.riderId)].concat(RIDERS.filter(function(r){return r.id!==settings.riderId}))
     .slice(0,clamp(parseInt(settings.riderCount,10)||6,storyRun?2:4,6));
   /* starting grid at the zebra crossing — everyone visible in the intro shot */
-  var grid=[[16,5.0],[16,9.8],[16,1.4],[11,7.4],[11,3.2],[11,11.0]]; /* sab apni (left) half me */
+  /* v2.26 grid: player beech me camera ke sabse paas (sabse bada),
+     rivals dono side thoda aage staggered — portrait me peeche wale
+     rival camera ke bilkul paas aakar kat jate the. Koi rival player
+     ko dhakta nahi, naam bhi aapas me nahi takrate. */
+  var grid=[[17,5.4],[20.5,8.2],[20.5,2.8],[23.5,6.8],[23.5,4.1],[26.5,4.0]];
   order.forEach(function(def,i){
     var isPlayer=i===0;
     var disp=isPlayer?playerName:def.name;
@@ -1679,7 +1736,7 @@ function startRace(){
       chappalChain:0,chappalChainT:0,swingAnim:0,
       held:null,heldT:0,heldMax:6,powerTimer:0,holdTime:0,pickups:0,punches:0,knockouts:0,falls:0,
       crashCd:0,crashPhase:0,crashT:0,crashSide:1,penaltyT:0,reverseT:0,wrong:null,
-      wobble:rand(0,9),targetLat:grid[i][1],think:rand(0,.3),
+      wobble:rand(0,9),targetLat:grid[i][1],think:rand(0,.3),labelY:2.72+(i%2)*0.3+i*0.07,
       jumpRed:false,sigSeen:-1,warnSig:-1,nearMissCd:0,
       potholeCd:0,divCd:0,wrongSideCd:0,obstacleCd:0,edgeCd:0,driftVel:0,curv:0,
       /* v2.21 vehicle physics state */
@@ -4267,8 +4324,9 @@ function syncMeshes(dt,tNow){
     }
     // hide name labels that are right on top of the camera (huge sprites)
     if(!r.isPlayer){
-      r.model.label.visible=r.model.group.position.distanceTo(camera.position)>10;
-      r.model.label.position.y=3.05+Math.sin(tNow*3.4+r.wobble)*.07;
+      var labelDist=r.model.group.position.distanceTo(camera.position);
+      r.model.label.visible=labelDist>12.5&&labelDist<85;
+      r.model.label.position.y=(r.labelY||2.72)+Math.sin(tNow*3.4+r.wobble)*.05;
     }
     if(r.model.shield.visible){
       var sc=1+Math.sin(tNow*6)*0.06;
@@ -4407,24 +4465,26 @@ function syncMeshes(dt,tNow){
   camBlend+=((camFar?1:0)-camBlend)*Math.min(1,dt*3.2);
   var aspect=camera.aspect||1;
   var speedK=clamp((p.speed-16)/20,0,1);
-  var back=(reducedMotion?11.5:8.4)+camBlend*6.4
-    +(aspect<0.75?1.7:(aspect>1.4?1.3:0))
-    +(reducedMotion?0:speedK*1.5); /* paas camera = speed mehsoos */
-  var up=(reducedMotion?6.0:4.35)+camBlend*2.7+(aspect<0.75?0.8:(aspect>1.4?0.45:0))+speedK*.35;
+  /* v2.26: portrait me camera paas — player beech me bada dikhe,
+     rivals side me. Door camera par player chhota/ghira lagta tha. */
+  var back=(reducedMotion?11.5:(aspect<0.75?8.3:8.4))+camBlend*6.0
+    +(aspect>1.4?1.3:0)
+    +(reducedMotion?0:speedK*1.4);
+  var up=(reducedMotion?6.0:(aspect<0.75?4.5:4.35))+camBlend*2.7+(aspect>1.4?0.45:0)+speedK*.35;
   if(!camState.init){
     camState.init=true;syncMeshes.camInit=true;
     camState.heading=p.heading;camState.lookHeading=p.heading;
     camState.height=up;
   }
-  var camRate=reducedMotion?7:3.4;
+  var camRate=reducedMotion?9:7.5; /* camera player ke peeche lock — player centre se hate nahi */
   camState.heading+=wrapAngle(p.heading-camState.heading)*Math.min(1,dt*camRate);
   var lookTarget=p.heading+(p.steerVis||0)*0.14;
   camState.lookHeading+=wrapAngle(lookTarget-camState.lookHeading)*
-    Math.min(1,dt*(reducedMotion?8:5.2));
+    Math.min(1,dt*(reducedMotion?10:8.5));
   camState.height+=(up+p.alt*.55-camState.height)*Math.min(1,dt*3.0);
   var camDirX=Math.sin(camState.heading), camDirZ=Math.cos(camState.heading);
   var camPos=new THREE.Vector3(p.x-camDirX*back,camState.height,p.z-camDirZ*back);
-  var lookAhead=13+camBlend*5.5+speedK*3.6;
+  var lookAhead=(aspect<0.75?9.5:12)+camBlend*5.5+speedK*3.4;
   var look=new THREE.Vector3(
     p.x+Math.sin(camState.lookHeading)*lookAhead,1.45+p.alt*.6,
     p.z+Math.cos(camState.lookHeading)*lookAhead);
@@ -4434,10 +4494,12 @@ function syncMeshes(dt,tNow){
     blend=blend*blend*(3-2*blend);
     var pDir=new THREE.Vector3(Math.sin(p.heading),0,Math.cos(p.heading));
     var pNor=new THREE.Vector3(Math.cos(p.heading),0,-Math.sin(p.heading));
-    var wide=pPos.clone().addScaledVector(pDir,-26)
-      .addScaledVector(pNor,-13).add(new THREE.Vector3(0,13.5,0));
+    /* side swoop gaya: countdown bhar camera seedha player ke peeche,
+       bas thoda door/ooncha se paas aati hai — player hamesha centre */
+    var wide=pPos.clone().addScaledVector(pDir,-16.5)
+      .add(new THREE.Vector3(0,8.6,0));
     camPos=wide.lerp(camPos,blend);
-    var gridLook=pPos.clone().addScaledVector(pDir,7)
+    var gridLook=pPos.clone().addScaledVector(pDir,6)
       .add(new THREE.Vector3(0,1.5,0));
     look=gridLook.lerp(look,blend);
     camera.position.copy(camPos);
