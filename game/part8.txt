@@ -1,3 +1,141 @@
+nPath(); x.moveTo(-s*.87,-s*.5); x.lineTo(0,0);
+  x.lineTo(0,s); x.lineTo(-s*.87,s*.5); x.closePath(); x.fill(); x.stroke();
+  x.fillStyle=fillA||"#ffffff";
+  x.beginPath(); x.moveTo(s*.87,-s*.5); x.lineTo(0,0);
+  x.lineTo(0,s); x.lineTo(s*.87,s*.5); x.closePath(); x.fill(); x.stroke();
+  x.beginPath(); x.moveTo(0,-s); x.lineTo(0,0); x.stroke();
+  x.restore();
+}
+/* chehra portrait jaisa: chashma geometry se, baaki canvas texture se.
+   Sphere UV par chehra u=0.25 (x=128) par padta hai (+Z = aage). */
+function nishantFaceMat(){
+  if(_heroTexCache.faceMat)return _heroTexCache.faceMat;
+  var tex=canvasTex(512,256,function(x,w,h){
+    x.fillStyle="#c98a4e"; x.fillRect(0,0,w,h);          /* skin base */
+    x.fillStyle="#2b1d13"; x.fillRect(0,0,w,54);         /* baal upar */
+    x.fillRect(296,0,176,190);                           /* peeche ke baal */
+    x.fillRect(52,40,20,120); x.fillRect(184,40,20,120); /* sideburns */
+    var g=x.createRadialGradient(128,122,18,128,128,92);
+    g.addColorStop(0,"#f2c48d"); g.addColorStop(1,"#e0a566");
+    x.fillStyle=g;
+    x.beginPath(); x.ellipse(128,128,64,80,0,0,7); x.fill();
+    /* kaan */
+    x.fillStyle="#e0a566";
+    x.beginPath(); x.ellipse(63,128,11,17,0,0,7); x.fill();
+    x.beginPath(); x.ellipse(193,128,11,17,0,0,7); x.fill();
+    /* bhavein */
+    x.strokeStyle="#17130f"; x.lineWidth=8; x.lineCap="round";
+    x.beginPath(); x.moveTo(82,101); x.quadraticCurveTo(104,92,126,100); x.stroke();
+    x.beginPath(); x.moveTo(130,100); x.quadraticCurveTo(152,92,174,101); x.stroke();
+    /* aankhein (chashma geometry iske upar aayega) */
+    [104,152].forEach(function(ex){
+      x.fillStyle="#ffffff";
+      x.beginPath(); x.ellipse(ex,117,15,9.5,0,0,7); x.fill();
+      x.fillStyle="#241a12";
+      x.beginPath(); x.arc(ex,117,6.2,0,7); x.fill();
+      x.fillStyle="#ffffff";
+      x.beginPath(); x.arc(ex+2.4,114.6,2.1,0,7); x.fill();
+      x.strokeStyle="#17130f"; x.lineWidth=3.4;
+      x.beginPath(); x.ellipse(ex,117,15,9.5,0,Math.PI*1.04,Math.PI*1.96); x.stroke();
+    });
+    /* naak */
+    x.strokeStyle="rgba(120,70,32,.85)"; x.lineWidth=4;
+    x.beginPath(); x.moveTo(128,116); x.quadraticCurveTo(121,136,117,143);
+    x.quadraticCurveTo(128,150,139,143); x.stroke();
+    /* halki daadhi: jabda + thuddi, gaal halke — munh iske upar banta hai */
+    x.fillStyle="rgba(58,40,26,.88)";
+    x.beginPath(); x.ellipse(128,176,57,40,0,0,Math.PI); x.fill();
+    x.beginPath(); x.ellipse(74,150,13,30,.25,0,7); x.fill();
+    x.beginPath(); x.ellipse(182,150,13,30,-.25,0,7); x.fill();
+    x.fillStyle="rgba(58,40,26,.4)";
+    x.beginPath(); x.ellipse(128,168,62,46,0,0,Math.PI); x.fill();
+    /* moonchh */
+    x.fillStyle="#2b1d13";
+    x.beginPath();
+    x.moveTo(128,150);
+    x.quadraticCurveTo(104,140,88,148); x.quadraticCurveTo(96,160,116,158);
+    x.quadraticCurveTo(124,157,128,155);
+    x.quadraticCurveTo(132,157,140,158); x.quadraticCurveTo(160,160,168,148);
+    x.quadraticCurveTo(152,140,128,150); x.fill();
+    /* badi khuli hansi — daant + jeebh */
+    x.fillStyle="#5c1408";
+    x.beginPath();
+    x.moveTo(90,160); x.quadraticCurveTo(128,176,166,160);
+    x.quadraticCurveTo(162,198,128,202); x.quadraticCurveTo(94,198,90,160);
+    x.fill();
+    x.fillStyle="#ffffff";
+    x.beginPath();
+    x.moveTo(95,162); x.quadraticCurveTo(128,176,161,162);
+    x.quadraticCurveTo(158,176,128,180); x.quadraticCurveTo(98,176,95,162);
+    x.fill();
+    x.fillStyle="#e85d75";
+    x.beginPath(); x.ellipse(128,194,21,9,0,0,7); x.fill();
+    x.strokeStyle="#17130f"; x.lineWidth=4;
+    x.beginPath();
+    x.moveTo(90,160); x.quadraticCurveTo(128,176,166,160);
+    x.quadraticCurveTo(162,198,128,202); x.quadraticCurveTo(94,198,90,160);
+    x.stroke();
+    /* hasne ki lakeerein + halki daadhi ki chhaon */
+    x.strokeStyle="rgba(120,70,32,.7)"; x.lineWidth=3.4;
+    x.beginPath(); x.moveTo(82,150); x.quadraticCurveTo(76,166,84,180); x.stroke();
+    x.beginPath(); x.moveTo(174,150); x.quadraticCurveTo(180,166,172,180); x.stroke();
+    x.fillStyle="rgba(60,38,20,.35)";
+    for(var di=0;di<130;di++){
+      var da=Math.random()*Math.PI, dr=34+Math.random()*26;
+      x.fillRect(128+Math.cos(da)*dr,168+Math.sin(da)*dr*.62,2.2,2.2);
+    }
+  });
+  _heroTexCache.faceMat=new THREE.MeshStandardMaterial({
+    map:tex,roughness:.62});
+  return _heroTexCache.faceMat;
+}
+/* v2.15: bag har hero ke sheet wale rang me — parcel logo + naam +
+   title peeche, side me bhi logo. Chase cam se pehchan yahi hai. */
+function heroBagBackMat(displayName,look){
+  var key="bagBack:"+displayName+":"+look.tagline+":"+look.bagTop;
+  if(_heroTexCache[key])return _heroTexCache[key];
+  var tex=canvasTex(320,352,function(x,w,h){
+    var g=x.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,look.bagTop); g.addColorStop(1,look.bagBot);
+    x.fillStyle=g; x.fillRect(0,0,w,h);
+    x.strokeStyle="#16130e"; x.lineWidth=10; x.strokeRect(7,7,w-14,h-14);
+    x.strokeStyle="rgba(22,19,14,.55)"; x.lineWidth=5;
+    x.beginPath(); x.moveTo(14,44); x.lineTo(w-14,44); x.stroke(); /* zip */
+    drawParcelCube(x,w/2,138,66,look.cubeLine,look.cubeFill,look.cubeFill2);
+    x.textAlign="center"; x.fillStyle=look.bagText;
+    x.font="900 47px Archivo, sans-serif";
+    x.fillText(displayName.toUpperCase().slice(0,10),w/2,268);
+    x.fillStyle=look.bagTag;
+    var tagFs=21;
+    x.font="900 "+tagFs+"px Archivo, sans-serif";
+    while(x.measureText(look.tagline).width>w-44&&tagFs>11){
+      tagFs--; x.font="900 "+tagFs+"px Archivo, sans-serif";
+    }
+    x.fillText(look.tagline,w/2,304);
+  });
+  var m=new THREE.MeshStandardMaterial({map:tex,roughness:.58,
+    emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.2});
+  _heroTexCache[key]=m; return m;
+}
+function heroBagSideMat(look){
+  var key="bagSide:"+look.bagTop;
+  if(_heroTexCache[key])return _heroTexCache[key];
+  var tex=canvasTex(256,256,function(x,w,h){
+    var g=x.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,look.bagTop); g.addColorStop(1,look.bagBot);
+    x.fillStyle=g; x.fillRect(0,0,w,h);
+    x.strokeStyle="#16130e"; x.lineWidth=9; x.strokeRect(6,6,w-12,h-12);
+    drawParcelCube(x,w/2,h/2,72,look.cubeLine,look.cubeFill,look.cubeFill2);
+  });
+  var sm=new THREE.MeshStandardMaterial({map:tex,roughness:.58,
+    emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.2});
+  _heroTexCache[key]=sm;
+  return sm;
+}
+function nishantPlateMat(displayName){
+  var key="plate:"+displayName;
+  if(_heroTexCache[key])return _heroTexCache[key];
+  var tex=canvasTex(256,144,function(x,w,h){
     x.fillStyle="#ffd21a"; x.fillRect(0,0,w,h);
     x.strokeStyle="#16130e"; x.lineWidth=8; x.strokeRect(5,5,w-10,h-10);
     x.fillStyle="#16130e"; x.textAlign="center";
@@ -4997,7 +5135,9 @@ $("btnStart").onclick=function(){endStoryRun();savePrefs();startRaceNow()};
    hota hai taaki GO line baj sake. */
 function startRaceNow(){
   if(raceBuilding)return; /* double-tap par do race ek saath nahi banegi */
-  audioInit(); primeVoiceAudio();
+  /* v2.28: audio ki gadbad race ko kabhi nahi rokegi — screen pehle
+     badlegi (neeche), audio try/catch me. Phone par yahi chup-chaap
+     fail hokar "PLAY NOW par kuch nahi hota" ban sakta tha. */
   /* v2.27: tap karte hi game screen + loading text — buildWorld ka
      bhaari kaam agle frame me, taaki button dabane par screen
      freeze/atki hui na lage (yahi "gameplay hi nai ho rahi" tha). */
@@ -5007,6 +5147,8 @@ function startRaceNow(){
   var cd=$("countdown");
   cd.classList.add("on","loading");
   cd.textContent="🏁 RACE LOAD HO RAHI HAI…";
+  try{audioInit()}catch(e){}
+  try{primeVoiceAudio()}catch(e){}
   requestAnimationFrame(function(){
     setTimeout(function(){
       try{startRace()}
@@ -5014,6 +5156,7 @@ function startRaceNow(){
         var b=$("errorBox");b.style.display="block";
         b.textContent="Race load me gadbad: "+err.message+" — dobara PLAY dabao.";
         cd.classList.remove("on","loading");
+        show("menu");
       }
       raceBuilding=false;
     },30);
