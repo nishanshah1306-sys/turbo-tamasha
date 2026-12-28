@@ -2026,3 +2026,17 @@ body.smooth-mode #speedFx{display:none!important}
     max-width:calc(100vw - 84px - 120px)}
 }
 
+
+/* v2.30 GRAPHICS RESTORE + CLEAN RACE har screen par (desktop bhi):
+   sirf LEFT/BRAKE/RIGHT/PUNCH + minimap + parcel card. BOOST/HORN/
+   PAAS/power/reset, popup, dialogue, name tag, keyboard strip —
+   kisi bhi width/hover par nahi dikhenge. */
+#objective,#toast,#dialogue,#popFx,#penaltyBar,#reverseChip,#aimChip,
+#effectChip,#turnChip,#standings,#boostMeter,#keyHints,#speedo,
+#finishBanner,#parcelBanner,#parcelArrow,#splatOverlay,
+#btnBoost,#btnHorn,#btnPower,#btnCam,#btnReset,#joystick,
+.steer-btn .steer-lbl,.punch-btn .fist,.kbd{display:none!important}
+#game canvas{image-rendering:auto}
+@media(hover:hover) and (pointer:fine){
+  #keyHints,#btnBoost,#btnHorn,#btnPower,#btnCam{display:none!important}
+}
